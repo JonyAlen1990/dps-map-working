@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Карта ДПС/ГАИ</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
         body { background: #1a2a6c; color: #fff; padding: 20px; min-height: 100vh; }
@@ -50,58 +50,47 @@
         </div>
     </div>
 
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
         let map;
         let markers = [];
 
         function initMap() {
             try {
-                // Создаем карту
+                console.log('Загрузка карты...');
                 map = L.map('map').setView([55.7558, 37.6176], 13);
                 
-                // Добавляем tiles
                 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                     attribution: '© OpenStreetMap'
                 }).addTo(map);
                 
-                // Скрываем loading
                 document.querySelector('.loading').style.display = 'none';
                 
-                // Добавляем обработчик кликов
                 map.on('click', function(e) {
                     if (confirm('Добавить метку ДПС?')) {
                         addMarker(e.latlng.lat, e.latlng.lng);
                     }
                 });
                 
-                // Добавляем тестовые метки
                 addTestMarkers();
                 
             } catch (error) {
                 console.error('Ошибка:', error);
-                document.querySelector('.loading').innerHTML = '<h3>Ошибка загрузки карты</h3><p>Обновите страницу</p>';
+                document.querySelector('.loading').innerHTML = '<h3>Ошибка загрузки</h3><p>Обновите страницу</p>';
             }
         }
 
         function addMarker(lat, lng, type) {
-            const colors = {
-                'active': '#ff0000',
-                'patrol': '#ff7e00', 
-                'old': '#ffff00'
-            };
-            
+            const colors = {'active':'#ff0000','patrol':'#ff7e00','old':'#ffff00'};
             const icon = L.divIcon({
                 html: <div style="background:${colors[type]}; width:24px;height:24px;border-radius:50%;border:3px solid white;"></div>,
                 iconSize: [30, 30]
             });
-            
             const marker = L.marker([lat, lng], {icon: icon}).addTo(map);
             markers.push(marker);
         }
 
         function addTestMarkers() {
-            // Добавляем несколько тестовых меток вокруг Москвы
             addMarker(55.7558, 37.6176, 'active');
             addMarker(55.7517, 37.6178, 'patrol');
             addMarker(55.7490, 37.6220, 'old');
@@ -122,10 +111,7 @@
             markers = [];
         }
 
-        // Загружаем карту при загрузке страницы
-        window.onload = function() {
-            setTimeout(initMap, 100);
-        };
+        window.onload = initMap;
     </script>
 </body>
 </html>
